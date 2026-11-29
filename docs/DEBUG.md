@@ -35,6 +35,38 @@
      generated `public/robots.txt`, `public/sitemap.xml`, and
      `public/manifest.webmanifest` in `scripts/build-assets.mjs`.
 
+4. **HTTP 500 & Missing Diagnostics on `origin/main` (`ba2742a`):**
+   - **Symptom:** The deployed Vercel app displayed
+     `"The request failed (500). Please try again."` without a `requestId` when
+     building a plan.
+   - **Root Cause:** `origin/main` (`ba2742a`) had reverted PR #13
+     (`fix/lookup-deadline`) via PR #14 and did not yet include
+     `feat/request-id-diagnostics` (`cd01c4d`). Without `cd01c4d`, unhandled
+     errors did not emit `requestId` / `x-request-id` or structured
+     `unhandled_error` logs.
+   - **Fix:** Restored `LOOKUP_DEADLINE_MS` (`8000 ms`), `UPSTREAM_TIMEOUT_MS`
+     (`3000 ms`), `UPSTREAM_MAX_ATTEMPTS` (`2`), `withRequestId` +
+     `x-request-id` correlation, `/api/health?deep=1`, `OPTIONS /api/*`
+     (`204 Allow`), bounded in-memory ports (`src/lib/memory-ports.ts`),
+     optional shared Redis REST ports (`src/lib/redis-ports.ts`), and `#results`
+     hiding on failed subsequent plan submissions (`public/js/main.js`).
+
+5. **HTTP 500 & Missing Diagnostics on `origin/main` (`ba2742a`):**
+   - **Symptom:** The deployed Vercel app displayed
+     `"The request failed (500). Please try again."` without a `requestId` when
+     building a plan.
+   - **Root Cause:** `origin/main` (`ba2742a`) had reverted PR #13
+     (`fix/lookup-deadline`) via PR #14 and did not yet include
+     `feat/request-id-diagnostics` (`cd01c4d`). Without `cd01c4d`, unhandled
+     errors did not emit `requestId` / `x-request-id` or structured
+     `unhandled_error` logs.
+   - **Fix:** Restored `LOOKUP_DEADLINE_MS` (`8000 ms`), `UPSTREAM_TIMEOUT_MS`
+     (`3000 ms`), `UPSTREAM_MAX_ATTEMPTS` (`2`), `withRequestId` +
+     `x-request-id` correlation, `/api/health?deep=1`, `OPTIONS /api/*`
+     (`204 Allow`), bounded in-memory ports (`src/lib/memory-ports.ts`),
+     optional shared Redis REST ports (`src/lib/redis-ports.ts`), and `#results`
+     hiding on failed subsequent plan submissions (`public/js/main.js`).
+
 ## 2. Verification Results
 
 - **`npm run build` & Bundled ESM Smoke Test:**

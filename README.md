@@ -92,12 +92,14 @@ npm run dev       # start local Cloudflare Worker at http://localhost:8787
 
 ## Environment Variables & Bindings
 
-| Name             | Kind                  | Required      | Description                                                                                                |
-| ---------------- | --------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
-| `NVIDIA_API_KEY` | Worker Secret         | Optional      | When set (`wrangler secret put NVIDIA_API_KEY`), NVIDIA's hosted model is queried first before Workers AI. |
-| `AI`             | Workers AI Binding    | Yes (runtime) | Configured in `wrangler.jsonc` for on-platform LLM inference.                                              |
-| `RATE_LIMITER`   | Rate Limit Binding    | Yes (runtime) | Per-IP API rate limit (`30` requests / `60` s) configured in `wrangler.jsonc`.                             |
-| `ASSETS`         | Static Assets Binding | Yes (runtime) | Serves `public/` from the Cloudflare edge without invoking the Worker.                                     |
+| Name                | Kind                  | Required      | Description                                                                                                |
+| ------------------- | --------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `NVIDIA_API_KEY`    | Secret / Env Var      | Optional      | When set, NVIDIA's hosted model is queried first before Workers AI (or alone on Vercel).                   |
+| `KV_REST_API_URL`   | Vercel Env Var        | Optional      | Vercel KV / Upstash Redis REST URL for shared caching and rate limiting across Vercel instances.           |
+| `KV_REST_API_TOKEN` | Vercel Env Var        | Optional      | Bearer token for `KV_REST_API_URL` (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` also supported). |
+| `AI`                | Workers AI Binding    | Yes (Workers) | Configured in `wrangler.jsonc` for on-platform LLM inference.                                              |
+| `RATE_LIMITER`      | Rate Limit Binding    | Yes (Workers) | Per-IP API rate limit (`30` requests / `60` s) configured in `wrangler.jsonc`.                             |
+| `ASSETS`            | Static Assets Binding | Yes (Workers) | Serves `public/` from the Cloudflare edge without invoking the Worker.                                     |
 
 ## Scripts
 
@@ -135,28 +137,19 @@ npm run deploy
 - **Build Command:** `npm run build` (runs `scripts/build-assets.mjs` and
   bundles `server/vercel.ts` into `api/index.js` via `esbuild`)
 - **Output Directory:** `public`
-- **Environment Variables:** `NVIDIA_API_KEY` _(optional)_ — when set in Vercel
-  Project Settings, NVIDIA's hosted model is queried for assistant explanations.
+- **Environment Variables:**
+  - `NVIDIA_API_KEY` _(optional)_ — when set in Vercel Project Settings,
+    NVIDIA's hosted model is queried for assistant explanations.
+  - `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` +
+    `UPSTASH_REDIS_REST_TOKEN`) _(optional)_ — enables shared distributed
+    caching and rate limiting across Vercel serverless instances.
 
 > **Platform Notes:** Cloudflare Workers AI is only available on Cloudflare
 > Workers, so on Vercel the assistant uses `NVIDIA_API_KEY` (when configured) or
 > falls back to the deterministic rule-based generator (`rulePlanGenerator`).
-> In-memory caching and rate limiting (`src/lib/memory-ports.ts`) are per
-> serverless instance on Vercel.
-
-## Deploy to Vercel
-
-- **Build Command:** `npm run build` (runs `scripts/build-assets.mjs` and
-  bundles `server/vercel.ts` into `api/index.js` via `esbuild`)
-- **Output Directory:** `public`
-- **Environment Variables:** `NVIDIA_API_KEY` _(optional)_ — when set in Vercel
-  Project Settings, NVIDIA's hosted model is queried for assistant explanations.
-
-> **Platform Notes:** Cloudflare Workers AI is only available on Cloudflare
-> Workers, so on Vercel the assistant uses `NVIDIA_API_KEY` (when configured) or
-> falls back to the deterministic rule-based generator (`rulePlanGenerator`).
-> In-memory caching and rate limiting (`src/lib/memory-ports.ts`) are per
-> serverless instance on Vercel.
+> When Redis REST env vars are omitted, Vercel uses bounded per-instance
+> in-memory caching and rate limiting (`src/lib/memory-ports.ts`). See
+> [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for full instructions.
 
 ## Security
 

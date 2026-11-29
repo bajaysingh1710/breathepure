@@ -53,6 +53,7 @@ export function createApp(deps: AppDeps): Hono {
   app.route('/api', planRoutes({ sources, gate }));
   app.route('/api', assistantRoutes({ sources, generator: deps.generator, gate }));
   app.onError(errorReply(deps.logger));
+  app.options('/api/*', (c) => c.body(null, 204, { Allow: 'GET, POST, HEAD, OPTIONS' }));
   app.all('/api/*', (c) => c.json({ error: 'Not found', code: 'not_found' }, 404));
   app.get('*', (c) => deps.assets.fetch(c.req.raw));
   return app;
