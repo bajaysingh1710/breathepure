@@ -75,3 +75,21 @@ emit({
     ) + '\n',
   comment: '',
 });
+
+mkdirSync(new URL('public/.well-known/', root), { recursive: true });
+emit({
+  path: 'public/.well-known/security.txt',
+  source: SITE,
+  body: [
+    '# RFC 9116. If you have found a vulnerability in BreathePure, this is where to',
+    '# send it. Please do not include real personal details in your report; see SECURITY.md.',
+    '',
+    'Contact: https://github.com/bajaysingh1710/breathepure/security/advisories/new',
+    'Expires: 2027-11-20T00:00:00.000Z',
+    'Preferred-Languages: en',
+    `Canonical: ${SITE_URL}/.well-known/security.txt`,
+    'Policy: https://github.com/bajaysingh1710/breathepure/blob/main/SECURITY.md',
+    '',
+  ].join('\n'),
+  comment: '#',
+});

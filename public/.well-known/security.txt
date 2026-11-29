@@ -1,8 +1,9 @@
+# Generated from src/config/site.ts by scripts/build-assets.mjs. Edit that file, not this one.
 # RFC 9116. If you have found a vulnerability in BreathePure, this is where to
 # send it. Please do not include real personal details in your report; see SECURITY.md.
 
 Contact: https://github.com/bajaysingh1710/breathepure/security/advisories/new
 Expires: 2027-11-20T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://breathepure.workers.dev/.well-known/security.txt
+Canonical: https://breathepure.vercel.app/.well-known/security.txt
 Policy: https://github.com/bajaysingh1710/breathepure/blob/main/SECURITY.md
