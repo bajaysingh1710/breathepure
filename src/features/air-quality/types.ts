@@ -38,10 +38,17 @@ export interface LocalDay {
   date: string;
 }
 
+/** Freshness status of an air quality report. */
+export type AirStatus = 'live' | 'cached' | 'offline-fallback';
+
 /** Air quality at a place: now, and hour by hour for the next day. */
 export interface AirReport {
   /** `live` from Open-Meteo, or `typical` winter values when it cannot be reached. */
   source: 'live' | 'typical';
+  /** Freshness state: live upstream, served from cache, or offline fallback. */
+  status: AirStatus;
+  /** Age of the reading in seconds (0 for fresh live or fallback). */
+  ageSeconds: number;
   /** US AQI, 0 to 500. */
   aqi: number;
   /** µg/m³. */

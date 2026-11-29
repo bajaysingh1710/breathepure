@@ -1,6 +1,5 @@
 /**
- * Tests for the live air adapter, against a reply in the shape Open-Meteo
- * returned for Delhi on 2026-11-20 (shortened to three hours).
+ * Tests for the live Open-Meteo air adapter against a Delhi reply.
  */
 import { expect, it } from 'vitest';
 import { openMeteoAir } from '../../../../src/features/air-quality/providers/open-meteo-air';
@@ -35,6 +34,8 @@ it('reads AQI, PM2.5, PM10, the dominant pollutant and the hourly forecast', asy
   const report = await openMeteoAir(get).read(DELHI);
   expect(report).toEqual({
     source: 'live',
+    status: 'live',
+    ageSeconds: 0,
     aqi: 186,
     pm25: 149,
     pm10: 149.5,

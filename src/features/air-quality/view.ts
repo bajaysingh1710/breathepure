@@ -17,6 +17,8 @@ export interface HourView {
 /** An air report as the page shows it. */
 export interface AirView {
   source: AirReport['source'];
+  status: AirReport['status'];
+  ageSeconds: number;
   aqi: number;
   band: { key: string; label: string; symbol: string };
   pm25: number;
@@ -48,6 +50,8 @@ export function airView(air: AirReport): AirView {
   const { best, worst } = outlookFor(air.hours);
   return {
     source: air.source,
+    status: air.status,
+    ageSeconds: air.ageSeconds,
     aqi: air.aqi,
     band: { key, label, symbol },
     pm25: air.pm25,

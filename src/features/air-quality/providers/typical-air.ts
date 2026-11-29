@@ -36,6 +36,8 @@ export function typicalAir(clock: Clock): AirQualityProvider {
       const now = at(0);
       const report: AirReport = {
         source: 'typical',
+        status: 'offline-fallback',
+        ageSeconds: 0,
         aqi: aqiFromPm25(now.pm25),
         pm25: now.pm25,
         pm10: Math.round(now.pm25 * PM10_RATIO),

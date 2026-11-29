@@ -70,6 +70,8 @@ export const DELHI_DAY = { timeZone: 'Asia/Kolkata', date: '2026-11-20' } as con
 /** A live report for an unhealthy winter day. */
 export const SMOG: AirReport = {
   source: 'live',
+  status: 'live',
+  ageSeconds: 0,
   aqi: 186,
   pm25: 149,
   pm10: 210,
@@ -82,6 +84,8 @@ export const SMOG: AirReport = {
 /** A report with every hour at one concentration. */
 export const flatAir = (pm25: number): AirReport => ({
   source: 'live',
+  status: 'live',
+  ageSeconds: 0,
   aqi: 20,
   pm25,
   pm10: pm25,

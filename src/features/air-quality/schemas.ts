@@ -23,6 +23,8 @@ const localDay = z.strictObject({
 /** The shape of an AirReport. */
 export const airReportSchema: z.ZodType<AirReport> = z.strictObject({
   source: z.enum(['live', 'typical']),
+  status: z.enum(['live', 'cached', 'offline-fallback']),
+  ageSeconds: z.number().min(0),
   aqi: amount,
   pm25: amount,
   pm10: amount,

@@ -1,7 +1,5 @@
 /**
- * Worker entry point and composition root: the one module that touches the
- * platform (bindings, `fetch`, `caches`). It picks an adapter for every port
- * and stacks the decorators; everything else receives what it needs as arguments.
+ * Worker entry point and composition root: wires platform bindings to ports.
  */
 import { type AppDeps, createApp } from './app';
 import type { Env } from './config/env';
@@ -30,7 +28,7 @@ export interface Bindings {
   AI: AiRunner;
   ASSETS: AssetServer;
   RATE_LIMITER: RateLimitBinding;
-  /** The one secret, and optional: when set, NVIDIA is asked first. */
+  /** Optional NVIDIA API key; when set, NVIDIA is asked first. */
   NVIDIA_API_KEY?: string;
 }
 
@@ -38,7 +36,7 @@ const httpGet: HttpGet = (url, signal) =>
   fetch(url, { signal, headers: { accept: 'application/json' } });
 const httpPost: HttpPost = (url, init) => fetch(url, { method: 'POST', ...init });
 
-/** Wire production adapters to the ports: live sources first, fallbacks behind them. */
+/** Wire production adapters to the ports. */
 export function compose(env: Bindings): AppDeps {
   const cache = edgeCache(caches.default);
   const logger = consoleLogger;
@@ -58,7 +56,6 @@ export function compose(env: Bindings): AppDeps {
   };
 }
 
-/** One application per set of bindings, built on the first request an isolate serves. */
 const apps = new WeakMap<Bindings, ReturnType<typeof createApp>>();
 
 /** Answer a request with the application composed for these bindings. */
@@ -68,5 +65,5 @@ export async function handle(request: Request, env: Bindings): Promise<Response>
   return app.fetch(request);
 }
 
-/** The Worker: every request the edge does not answer from static assets enters here. */
+/** Worker fetch handler. */
 export default { fetch: handle } satisfies ExportedHandler<Env>;

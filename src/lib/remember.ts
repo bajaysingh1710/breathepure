@@ -13,6 +13,20 @@ export interface CacheEntry<T> {
   schema: z.ZodType<T>;
 }
 
+/** Deduplicate concurrent in-flight loads for the same key within an isolate. */
+export function createDeduper<T>(): (key: string, load: () => Promise<T>) => Promise<T> {
+  const inFlight = new Map<string, Promise<T>>();
+  return (key, load) => {
+    const existing = inFlight.get(key);
+    if (existing) return existing;
+    const promise = load().finally(() => {
+      inFlight.delete(key);
+    });
+    inFlight.set(key, promise);
+    return promise;
+  };
+}
+
 /** The cached value for `entry`, or the loaded one, stored for next time. */
 export async function remember<T>(
   cache: Cache,

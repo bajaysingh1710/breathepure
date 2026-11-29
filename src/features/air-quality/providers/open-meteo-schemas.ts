@@ -4,6 +4,31 @@
  * ./open-meteo-air.ts and ./open-meteo-geocoder.ts.
  */
 import * as z from 'zod';
+import { UPSTREAM_TIMEOUT_MS } from '../../../config/runtime';
+import type { CircuitBreaker } from '../../../lib/circuit-breaker';
+import type { FetchJsonOptions } from '../../../lib/fetch-json';
+import type { Logger } from '../../../lib/ports';
+
+/** Options for configuring Open-Meteo resilience. */
+export interface OpenMeteoOptions {
+  timeoutMs?: number;
+  breaker?: CircuitBreaker;
+  logger?: Logger;
+  fetchOptions?: Partial<FetchJsonOptions>;
+}
+
+/** Resolve timeout and resilience options from either a number or an options object. */
+export function resolveOpenMeteoOptions(
+  timeoutOrOpts: number | OpenMeteoOptions,
+): FetchJsonOptions {
+  const opts = typeof timeoutOrOpts === 'number' ? { timeoutMs: timeoutOrOpts } : timeoutOrOpts;
+  return {
+    timeoutMs: opts.timeoutMs ?? UPSTREAM_TIMEOUT_MS,
+    ...(opts.breaker ? { breaker: opts.breaker } : {}),
+    ...(opts.logger ? { logger: opts.logger } : {}),
+    ...opts.fetchOptions,
+  };
+}
 
 const reading = z.number().nullable();
 

@@ -16,6 +16,7 @@ it('states the AQI band in words and a symbol, with the readings and the outlook
   expect(byId('results').hidden).toBe(false);
   expect(document.activeElement).toBe(byId('results'));
   expect(byId('air-place').textContent).toBe('Delhi, National Capital Territory of Delhi, India');
+  expect(byId('air-freshness').textContent).toBe('Live reading');
   expect(byId('air-aqi').textContent).toBe('186');
   expect(byId('air-label').textContent).toBe('Unhealthy');
   expect(byId('air-symbol').textContent).toBe('◕');
@@ -46,13 +47,29 @@ it('lists all 24 forecast hours in a table with row headers', async () => {
 });
 
 it('says so in words when the figures are typical, not live', async () => {
-  const view = planReply(FAMILY, { ...SMOG, source: 'typical' });
+  const view = planReply(FAMILY, { ...SMOG, source: 'typical', status: 'offline-fallback' });
   view.place.region = '';
   await renderWith(okReply(view), okReply(await modelNarrative()));
+  expect(byId('air-freshness').textContent).toBe(
+    'Offline fallback — typical winter values (not live)',
+  );
   expect(byId('air-source').textContent).toBe(
     'Live data is unavailable right now, so these are typical winter values for this area, not a measurement.',
   );
   expect(byId('air-place').textContent).toBe('Delhi');
+});
+
+it('shows a cached reading badge with age for cached readings', async () => {
+  const cases: [number, string][] = [
+    [30, 'Cached reading (just now)'],
+    [180, 'Cached reading (3 min ago)'],
+    [7200, 'Cached reading (2 hr ago)'],
+  ];
+  for (const [ageSeconds, expected] of cases) {
+    const view = planReply(FAMILY, { ...SMOG, status: 'cached', ageSeconds });
+    await renderWith(okReply(view), okReply(await modelNarrative()));
+    expect(byId('air-freshness').textContent).toBe(expected);
+  }
 });
 
 it('announces the result through the live region', async () => {

@@ -1,8 +1,5 @@
 /**
- * The reasons a reply of the right shape is still rejected: an explanation
- * missing, unknown or repeated; unknown fact citations; a numeral not in the
- * cited facts; a text cut mid-sentence or missing a word; or false reassurance.
- * Used by ./reply-checks.ts.
+ * Checks a well-shaped model reply for id, fact-citation, number, sentence, and risk issues.
  */
 import type { PlanBrief } from '../plan/types';
 import { factTableOf } from './facts';

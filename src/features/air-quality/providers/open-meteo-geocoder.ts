@@ -7,8 +7,11 @@ import { UPSTREAM_TIMEOUT_MS } from '../../../config/runtime';
 import { fetchJson } from '../../../lib/fetch-json';
 import type { HttpGet } from '../../../lib/ports';
 import type { Geocoder } from '../types';
-import { type OpenMeteoOptions, resolveOpenMeteoOptions } from './open-meteo-air';
-import { openMeteoPlacesReply } from './open-meteo-schemas';
+import {
+  type OpenMeteoOptions,
+  openMeteoPlacesReply,
+  resolveOpenMeteoOptions,
+} from './open-meteo-schemas';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 

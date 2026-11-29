@@ -1,6 +1,5 @@
 /**
- * Tests for the checks on a model reply: one whole JSON object of the agreed
- * shape, one explanation per recommendation, and the number firewall.
+ * Checks on a model reply: JSON shape, explanation ids, and number firewall.
  */
 import { expect, it } from 'vitest';
 import { checkReply } from '../../../src/features/assistant/reply-checks';

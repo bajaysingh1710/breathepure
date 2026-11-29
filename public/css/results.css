@@ -30,12 +30,18 @@
   font-size: 1.25rem;
   margin-bottom: 0.5rem;
 }
+.freshness {
+  margin-bottom: 0.75rem;
+}
+.freshness--fallback {
+  border-color: var(--band-unhealthy);
+  background: var(--band-unhealthy-bg);
+}
 .air__advisory {
   font-weight: 600;
 }
 
-/* The band is named in words and marked with a symbol that fills as the air
-   worsens; colour repeats that message and is never the only carrier of it. */
+/* Band is named in words and a text symbol; colour is never the only cue. */
 .band {
   display: flex;
   align-items: center;

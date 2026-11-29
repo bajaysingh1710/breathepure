@@ -14,12 +14,18 @@ import {
 } from '../../../support/fakes';
 import { DELHI, SMOG } from '../../../support/fixtures';
 
-it('asks upstream once per place and serves the cached report after', async () => {
+it('asks upstream once per place and serves the cached report with status and age after', async () => {
   const upstream = counted(smogAir);
   const cache = memoryCache();
-  const provider = cachedAir(upstream, cache);
+  let now = 1_000_000;
+  const provider = cachedAir(upstream, cache, { now: () => new Date(now) });
   expect(await provider.read(DELHI)).toEqual(SMOG);
-  expect(await provider.read({ ...DELHI, latitude: 28.651 })).toEqual(SMOG);
+  now += 120_000;
+  expect(await provider.read({ ...DELHI, latitude: 28.651 })).toEqual({
+    ...SMOG,
+    status: 'cached',
+    ageSeconds: 120,
+  });
   expect(upstream.calls).toBe(1);
   expect([...cache.ttls.entries()]).toEqual([['air/28.65/77.23', 600]]);
 });

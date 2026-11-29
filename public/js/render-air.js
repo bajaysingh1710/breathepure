@@ -12,6 +12,36 @@ const micrograms = (value) => `${formatNumber(value)} µg/m³`;
 const hourText = (hour) => `${hour.time} (${micrograms(hour.pm25)})`;
 
 /**
+ * Format cache age in seconds as a human-readable string.
+ * @param {number} seconds
+ */
+function ageLabel(seconds) {
+  if (seconds < 60) return 'just now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  return `${Math.floor(seconds / 3600)} hr ago`;
+}
+
+/**
+ * Freshness badge text and modifier class for the reading.
+ * @param {PlanView['air']} air
+ */
+function freshnessBadge({ status, ageSeconds }) {
+  if (status === 'offline-fallback') {
+    return {
+      text: 'Offline fallback — typical winter values (not live)',
+      cls: 'tag freshness freshness--fallback',
+    };
+  }
+  if (status === 'cached') {
+    return {
+      text: `Cached reading (${ageLabel(ageSeconds)})`,
+      cls: 'tag freshness freshness--stale',
+    };
+  }
+  return { text: 'Live reading', cls: 'tag freshness freshness--live' };
+}
+
+/**
  * Where the figures come from, and when a live reading was taken.
  * @param {PlanView['air']} air
  */
@@ -31,6 +61,10 @@ export function renderAir({ place, air, advisory }) {
   $('air-place', HTMLElement).textContent = place.region
     ? `${place.name}, ${place.region}`
     : place.name;
+  const badge = freshnessBadge(air);
+  const freshnessEl = $('air-freshness', HTMLElement);
+  freshnessEl.textContent = badge.text;
+  freshnessEl.className = badge.cls;
   $('air-band', HTMLElement).className = `band band--${air.band.key}`;
   $('air-symbol', HTMLElement).textContent = air.band.symbol;
   $('air-aqi', HTMLElement).textContent = formatNumber(air.aqi);
