@@ -1,8 +1,8 @@
 /**
- * Tests for the Vercel serverless entrypoint in api/index.ts.
+ * Tests for the Vercel serverless entrypoint in server/vercel.ts.
  */
 import { expect, it } from 'vitest';
-import { GET, POST } from '../../api/index';
+import { GET, POST } from '../../server/vercel';
 import { LIMITS } from '../../src/config/limits';
 
 it('serves /api/health via the Vercel GET handler', async () => {

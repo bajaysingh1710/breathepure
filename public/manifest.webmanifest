@@ -3,6 +3,7 @@
   "short_name": "BreathePure",
   "description": "Live urban air quality readings, low-emission daily routines, and AI-explained health guidance.",
   "start_url": "/",
+  "id": "https://breathepure.vercel.app/",
   "display": "standalone",
   "background_color": "#f6f8f7",
   "theme_color": "#0e5a4f",

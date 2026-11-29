@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "BreathePure: a GenAI-powered urban air quality assistant for families and communities facing severe winter smog. Cloudflare Workers + Workers AI + Open-Meteo.",
   "scripts": {
-    "build": "node scripts/build-assets.mjs",
+    "build:vercel": "esbuild server/vercel.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/index.js",
+    "build": "node scripts/build-assets.mjs && npm run build:vercel",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "generate": "wrangler types && npm run build",
@@ -16,7 +17,7 @@
     "precheck": "npm run generate",
     "check": "npm run typecheck && npm run lint && npm run format:check && vitest run --coverage",
     "pretest": "npm run generate",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "*.{ts,js,mjs}": [
@@ -37,6 +38,7 @@
     "@types/node": "^22.20.3",
     "@vitest/coverage-istanbul": "^4.1.12",
     "axe-core": "^4.13.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.10.0",
     "globals": "^17.13.0",
     "husky": "^9.1.7",

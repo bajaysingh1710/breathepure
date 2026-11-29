@@ -24,8 +24,9 @@ export default tseslint.config(
       'worker-configuration.d.ts',
       // Dot-directories hold tooling state, not source.
       '.*/**',
-      // Compiled from src/config/, which is linted.
+      // Compiled from src/config/ and server/vercel.ts, which are linted.
       'public/js/shared/**',
+      'api/index.js',
     ],
   },
   {

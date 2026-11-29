@@ -130,6 +130,34 @@ npx wrangler secret put NVIDIA_API_KEY   # optional
 npm run deploy
 ```
 
+## Deploy to Vercel
+
+- **Build Command:** `npm run build` (runs `scripts/build-assets.mjs` and
+  bundles `server/vercel.ts` into `api/index.js` via `esbuild`)
+- **Output Directory:** `public`
+- **Environment Variables:** `NVIDIA_API_KEY` _(optional)_ — when set in Vercel
+  Project Settings, NVIDIA's hosted model is queried for assistant explanations.
+
+> **Platform Notes:** Cloudflare Workers AI is only available on Cloudflare
+> Workers, so on Vercel the assistant uses `NVIDIA_API_KEY` (when configured) or
+> falls back to the deterministic rule-based generator (`rulePlanGenerator`).
+> In-memory caching and rate limiting (`src/lib/memory-ports.ts`) are per
+> serverless instance on Vercel.
+
+## Deploy to Vercel
+
+- **Build Command:** `npm run build` (runs `scripts/build-assets.mjs` and
+  bundles `server/vercel.ts` into `api/index.js` via `esbuild`)
+- **Output Directory:** `public`
+- **Environment Variables:** `NVIDIA_API_KEY` _(optional)_ — when set in Vercel
+  Project Settings, NVIDIA's hosted model is queried for assistant explanations.
+
+> **Platform Notes:** Cloudflare Workers AI is only available on Cloudflare
+> Workers, so on Vercel the assistant uses `NVIDIA_API_KEY` (when configured) or
+> falls back to the deterministic rule-based generator (`rulePlanGenerator`).
+> In-memory caching and rate limiting (`src/lib/memory-ports.ts`) are per
+> serverless instance on Vercel.
+
 ## Security
 
 See [`SECURITY.md`](SECURITY.md) for the threat model, CSP/Trusted Types policy,

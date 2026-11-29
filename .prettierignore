@@ -4,3 +4,4 @@ worker-configuration.d.ts
 package-lock.json
 public/js/shared
 public/_headers
+api/index.js

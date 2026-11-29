@@ -3,7 +3,7 @@
  * connecting address, run after the cheaper checks.
  */
 import { expect, it } from 'vitest';
-import { bindingRateLimiter } from '../../src/middleware/rate-limit';
+import { bindingRateLimiter, clientIp } from '../../src/middleware/rate-limit';
 import { FAMILY } from '../support/fixtures';
 import { appWith, post, type Refusal } from '../support/http';
 
@@ -37,4 +37,13 @@ it('rate-limits per connecting address, after the cheaper checks', async () => {
   anonymous.headers.delete('cf-connecting-ip');
   await app.fetch(anonymous);
   expect(keys).toEqual(['203.0.113.9', 'local']);
+});
+
+it('extracts clientIp from cf-connecting-ip, x-real-ip, x-forwarded-for, or local fallback', () => {
+  const req = (headers: Record<string, string>) => new Request('https://x.test', { headers });
+  expect(clientIp(req({ 'cf-connecting-ip': '1.1.1.1', 'x-real-ip': '2.2.2.2' }))).toBe('1.1.1.1');
+  expect(clientIp(req({ 'x-real-ip': '2.2.2.2', 'x-forwarded-for': '3.3.3.3' }))).toBe('2.2.2.2');
+  expect(clientIp(req({ 'x-forwarded-for': ' 3.3.3.3 , 4.4.4.4 ' }))).toBe('3.3.3.3');
+  expect(clientIp(req({ 'x-forwarded-for': '   ' }))).toBe('local');
+  expect(clientIp(req({}))).toBe('local');
 });
