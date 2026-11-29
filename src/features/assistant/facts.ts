@@ -25,15 +25,9 @@ function describe(profile: Profile): string {
 const line = (r: Recommendation): string =>
   `- id: ${r.id} | ${LABELS.category[r.category]} | ${r.title} | ${r.action} | ${impactSentence(r)}`;
 
-/** Every fact keyed by its deterministic fact id, used by the number firewall to bind numbers to claims. */
-export function factTableOf({
-  profile,
-  air,
-  plan,
-  advisory,
-}: PlanBrief): ReadonlyMap<string, string> {
+function headEntries({ profile, air, advisory }: PlanBrief): [string, string][] {
   const { best, worst } = outlookFor(air.hours);
-  const entries: [string, string][] = [
+  return [
     [
       'air-now',
       `Air now (${air.source === 'live' ? 'live reading' : 'typical winter values, live data unavailable'}): US AQI ${n(air.aqi)}, ${bandFor(air.aqi).label}; PM2.5 ${n(air.pm25)} µg/m³; PM10 ${n(air.pm10)} µg/m³; dominant pollutant: ${POLLUTANT_LABEL[air.dominant]}.`,
@@ -44,19 +38,22 @@ export function factTableOf({
     ],
     ['advisory', `Health advice: ${advisory}`],
     ['profile', `Profile: ${describe(profile)}.`],
-    ...plan.recommendations.map((r): [string, string] => [r.id, line(r)]),
   ];
-  if (profile.notes.trim() !== '') entries.push(['notes', profile.notes]);
+}
+
+/** Every fact keyed by its deterministic fact id, used by the number firewall to bind numbers to claims. */
+export function factTableOf(brief: PlanBrief): ReadonlyMap<string, string> {
+  const entries: [string, string][] = [
+    ...headEntries(brief),
+    ...brief.plan.recommendations.map((r): [string, string] => [r.id, line(r)]),
+  ];
+  if (brief.profile.notes.trim() !== '') entries.push(['notes', brief.profile.notes]);
   return new Map(entries);
 }
 
 /** The computed facts of a brief: the only source of numbers the model may use. */
 export function factsOf(brief: PlanBrief): string {
-  const table = factTableOf(brief);
-  const recIds = new Set(brief.plan.recommendations.map((r) => r.id));
-  const head = ['air-now', 'outlook', 'advisory', 'profile'].map(
-    (id) => `[${id}] ${table.get(id) ?? ''}`,
-  );
-  const recs = [...table.entries()].filter(([id]) => recIds.has(id)).map(([, text]) => text);
+  const head = headEntries(brief).map(([id, text]) => `[${id}] ${text}`);
+  const recs = brief.plan.recommendations.map(line);
   return [...head, 'Recommendations:', ...recs].join('\n');
 }

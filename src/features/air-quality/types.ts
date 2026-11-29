@@ -59,9 +59,9 @@ export interface AirReport {
   /** The next 24 hours, in order, starting with the current hour. */
   hours: readonly [HourReading, ...HourReading[]];
   /** The local day the hours start on. Live reports carry it; typical values do not. */
-  local?: LocalDay;
+  local?: LocalDay | undefined;
   /** When the current readings were taken, in the place's local time: "2026-11-20T15:45". Live reports only. */
-  observedAt?: string;
+  observedAt?: string | undefined;
 }
 
 /** Turns a place name someone typed into coordinates; null when there is no match. */

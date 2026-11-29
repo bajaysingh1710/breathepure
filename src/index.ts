@@ -2,7 +2,7 @@
  * Worker entry point and composition root: wires platform bindings to ports.
  */
 import { type AppDeps, createApp } from './app';
-import type { Env } from './config/env';
+import { type Env, parseEnv } from './config/env';
 import { CIRCUIT_COOLDOWN_MS, CIRCUIT_FAILURE_THRESHOLD } from './config/runtime';
 import { cachedAir, cachedGeocoder } from './features/air-quality/providers/cached';
 import { fallbackAir, fallbackGeocoder } from './features/air-quality/providers/fallback';
@@ -43,7 +43,7 @@ export function compose(env: Bindings): AppDeps {
   const breaker = createCircuitBreaker(systemClock, CIRCUIT_FAILURE_THRESHOLD, CIRCUIT_COOLDOWN_MS);
   const geocoder = cachedGeocoder(openMeteoGeocoder(httpGet, { breaker, logger }), cache);
   const air = cachedAir(openMeteoAir(httpGet, { breaker, logger }), cache);
-  const key = env.NVIDIA_API_KEY;
+  const key = parseEnv(env).NVIDIA_API_KEY;
   const sources = modelSources(workersAi(env.AI), key ? nvidia(httpPost, key) : undefined);
   const model = cachedPlanGenerator(modelPlanGenerator(sources, logger), cache);
   return {

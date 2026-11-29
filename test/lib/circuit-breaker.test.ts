@@ -29,6 +29,14 @@ it('opens at threshold, fails fast during cooldown, and recovers on probe succes
   expect(breaker.allow()).toBe(true);
 });
 
+it('uses default threshold and cooldown when omitted', () => {
+  const breaker = createCircuitBreaker({ now: () => new Date(0) });
+  for (let i = 0; i < 4; i++) breaker.recordFailure();
+  expect(breaker.state()).toBe('closed');
+  breaker.recordFailure();
+  expect(breaker.state()).toBe('open');
+});
+
 it('re-opens if the half-open probe fails', () => {
   let now = 0;
   const breaker = createCircuitBreaker({ now: () => new Date(now) }, 1, 1000);

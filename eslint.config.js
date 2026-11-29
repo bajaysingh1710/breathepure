@@ -70,7 +70,7 @@ export default tseslint.config(
   },
   {
     // Plain JavaScript run by Node, outside every tsconfig.
-    files: ['scripts/**/*.mjs', 'eslint.config.js'],
+    files: ['scripts/**/*.mjs', 'eslint.config.js', 'commitlint.config.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },

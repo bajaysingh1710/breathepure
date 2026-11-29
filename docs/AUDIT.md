@@ -82,6 +82,58 @@ upgrading to **BreathePure**
      (POP). For globally strict per-IP limits across all POPs, a Durable Object
      rate limiter would be required; documented as an architectural trade-off.
 
-## 4. After Upgrade (To Be Updated in STEP 7)
+## 4. After Upgrade (STEP 7)
 
-_Pending completion of STEPS 1–6._
+| Check            | Command                              | Result                     | Notes                                                                    |
+| ---------------- | ------------------------------------ | -------------------------- | ------------------------------------------------------------------------ |
+| Install & Audit  | `npm ci` / `npm audit`               | Pass                       | 0 vulnerabilities across 374 packages                                    |
+| Generate & Build | `npm run generate` / `npm run build` | Pass                       | `wrangler types`, shared JS/d.ts, `public/_headers`                      |
+| Typecheck        | `npm run typecheck`                  | Pass                       | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes: true` |
+| Lint             | `npm run lint`                       | Pass                       | ESLint 10 strict + size/complexity limits, 0 warnings                    |
+| Format           | `npm run format:check`               | Pass                       | LF normalized via `.gitattributes` and Prettier 3                        |
+| Tests & Coverage | `npm test`                           | 491/491 passed (102 files) | 100% Statements, Branches, Functions, Lines                              |
+
+### Summary of Changes
+
+1. **Rebrand & Attribution:** Renamed package, Worker, service name, cache
+   origin, UI copy, theme storage key, and security contacts to **BreathePure**
+   (`https://github.com/bajaysingh1710/breathepure.git`), preserving `LICENSE`
+   and crediting Udit Jain in `README.md`.
+2. **Security & AI Guardrails:**
+   - Updated `SECURITY.md` Section 7 and `public/.well-known/security.txt` to
+     the new repo advisory URL and canonical path.
+   - Upgraded `src/features/assistant/number-firewall.ts`, `facts.ts`,
+     `schemas.ts`, and `reply-issues.ts` so every AI statement cites
+     deterministic `factIds` validated by Zod, rejecting unknown fact IDs and
+     numbers not present in the cited facts.
+   - Added paraphrase and multilingual adversarial tests in
+     `test/lib/prompt-guard/scan.test.ts` and
+     `test/features/assistant/prompt-builder.test.ts`, verifying system/user
+     separation and independent output validation.
+3. **Reliability & Freshness:**
+   - Added exponential backoff with jitter, retryable 429/5xx handling, circuit
+     breaker (`src/lib/circuit-breaker.ts`), and structured logging in
+     `src/lib/fetch-json.ts`.
+   - Added `createDeduper` in `src/lib/remember.ts` to deduplicate concurrent
+     in-flight cache misses.
+   - Added `status: 'live' | 'cached' | 'offline-fallback'` and `ageSeconds` to
+     `AirReport` / `AirView`, with a freshness badge in the UI
+     (`public/js/render-air.js`).
+   - Added end-to-end integration tests (`test/integration/resilience.test.ts`)
+     for timeouts, malformed payloads, 429 rate limits, cache expiry,
+     circuit-breaker recovery, and AI failure.
+4. **SEO, Code Quality & Tooling:**
+   - Added canonical URL, Open Graph, Twitter cards, JSON-LD (`WebApplication`),
+     `public/manifest.webmanifest`, `public/robots.txt`, and
+     `public/sitemap.xml` (updating `manifest-src 'self'` in
+     `security-policy.ts`).
+   - Enabled `exactOptionalPropertyTypes: true`, added Zod startup env
+     validation (`src/config/env.ts`), configured Husky + `lint-staged` +
+     `commitlint`, and added explicit build step in `.github/workflows/ci.yml`.
+
+### Unverified Outside Local Hermetic Suite
+
+- **Live Cloudflare Workers deployment & Lighthouse audit:** Live
+  `wrangler deploy`, live Workers AI / NVIDIA NIM API calls, and browser
+  Lighthouse scores on the deployed URL require Cloudflare/API credentials and
+  were not executed in this offline environment.

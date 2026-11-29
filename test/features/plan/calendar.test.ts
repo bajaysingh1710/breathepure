@@ -23,7 +23,7 @@ it('builds the exact link for airing at 3 pm, read in Delhi on 20 November', () 
       '&dates=20261121T150000%2F20261121T153000' +
       '&ctz=Asia%2FKolkata' +
       '&details=Air+rooms+for+half+an+hour+around+3+pm.+This+time+comes+from+the+forecast+of+2026-11-20%3B' +
-      '+the+cleanest+and+dirtiest+hours+move+from+day+to+day%2C+so+check+clean+air+again.',
+      '+the+cleanest+and+dirtiest+hours+move+from+day+to+day%2C+so+check+BreathePure+again.',
   );
 });
 

@@ -42,9 +42,20 @@ it('fails immediately without retrying on non-retryable 400 errors', async () =>
     return new Response('bad', { status: 400 });
   };
   await expect(
-    fetchJson(get, 'https://api.example.com/v1/air', { timeoutMs: 100, sleep: noSleep }),
+    fetchJson(get, 'https://api.example.com/v1/air', {
+      timeoutMs: 100,
+      sleep: noSleep,
+    }),
   ).rejects.toThrow('upstream answered 400');
   expect(calls).toBe(1);
+});
+
+it('defaults maxAttempts and accepts a numeric timeoutMs shorthand', async () => {
+  const ok = async () => new Response(JSON.stringify({ ok: 1 }), { status: 200 });
+  expect(await fetchJson(ok, 'https://api.example.com/v1/air', { timeoutMs: 100 })).toEqual({
+    ok: 1,
+  });
+  expect(await fetchJson(ok, 'https://api.example.com/v1/air', 100)).toEqual({ ok: 1 });
 });
 
 it('logs upstream_failed and trips the circuit breaker after maxAttempts', async () => {
