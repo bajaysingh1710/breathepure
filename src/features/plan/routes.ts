@@ -4,6 +4,7 @@
  * so it answers fast. Mounted by src/app.ts.
  */
 import { Hono, type MiddlewareHandler } from 'hono';
+import { systemClock } from '../../lib/clock';
 import { readValidated } from '../../middleware/validate';
 import type { AirSources } from '../air-quality/types';
 import { profileSchema } from './schemas';
@@ -21,7 +22,10 @@ export function planRoutes({ sources, gate }: PlanRouteDeps): Hono {
   const routes = new Hono();
   routes.post('/plan', gate, async (c) => {
     const profile = await readValidated(c.req.raw, profileSchema);
-    return c.json(presentPlan(await prepareBrief(sources, profile)));
+    const started = systemClock.now().getTime();
+    const view = presentPlan(await prepareBrief(sources, profile));
+    c.header('Server-Timing', `plan;dur=${systemClock.now().getTime() - started}`);
+    return c.json(view);
   });
   return routes;
 }
