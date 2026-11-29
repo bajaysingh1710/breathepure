@@ -3,7 +3,7 @@
  * then lib, middleware, the features in order, and the application shell on
  * top. A module may import its own unit or a lower layer, never a higher one.
  */
-import { dirname, join } from 'node:path';
+import { posix } from 'node:path';
 import { expect, it } from 'vitest';
 import { type RepoFile, SOURCE } from '../support/repo.dom';
 
@@ -28,7 +28,9 @@ function placeOf(path: string): { unit: string; height: number } {
 
 /** The project files a module imports, as paths from the root. */
 const importsOf = ({ path, text }: RepoFile): string[] =>
-  [...text.matchAll(/from '(\.[^']*)'/g)].map((match) => join(dirname(path), match[1] ?? ''));
+  [...text.matchAll(/from '(\.[^']*)'/g)].map((match) =>
+    posix.join(posix.dirname(path), match[1] ?? ''),
+  );
 
 /** Imports that point sideways or upwards, as "importer -> imported". */
 function violations(): string[] {

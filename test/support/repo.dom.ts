@@ -17,7 +17,7 @@ export interface RepoFile {
 /** Every file under a directory with one of these extensions, generated files aside. */
 export function filesIn(dir: string, extensions: readonly string[]): RepoFile[] {
   return readdirSync(resolve(ROOT, dir), { recursive: true, encoding: 'utf8' })
-    .map((name) => join(dir, name))
+    .map((name) => join(dir, name).replaceAll('\\', '/'))
     .filter((path) => extensions.some((ext) => path.endsWith(ext)))
     .filter((path) => !path.includes('public/js/shared/'))
     .map((path) => ({
