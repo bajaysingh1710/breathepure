@@ -73,6 +73,7 @@ async function onSubmit() {
     await loadPlan(profile);
     await loadAssistant(profile);
   } catch (err) {
+    $('results', HTMLElement).hidden = true;
     announce('');
     showIssues(
       err instanceof ApiError ? err.issues : formIssue('Something went wrong. Please try again.'),

@@ -4,6 +4,8 @@
  * ./providers/, the lookup that combines them in ./service.ts.
  */
 
+import type { Clock, Logger } from '../../lib/ports';
+
 /** A resolved location: where the air is read for. */
 export interface Place {
   name: string;
@@ -78,6 +80,8 @@ export interface AirQualityProvider {
 export interface AirSources {
   geocoder: Geocoder;
   air: AirQualityProvider;
+  logger?: Logger;
+  clock?: Clock;
 }
 
 /** A place and the air there. */

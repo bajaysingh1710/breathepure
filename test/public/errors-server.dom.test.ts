@@ -38,9 +38,14 @@ it('shows a general problem as plain text when no field is to blame', async () =
 
 it.each([
   [{ status: 500, body: 'not an object' }, 'The request failed (500). Please try again.'],
+  [{ status: 500, body: { requestId: 'req-123' } }, 'The request failed (500). Reference: req-123'],
   [{ status: 502, body: { issues: 'nope' } }, 'The request failed (502). Please try again.'],
   [{ status: 200, body: { unexpected: true } }, 'The reply could not be read. Please try again.'],
-  [new Error('offline'), 'Could not reach BreathePure. Check your connection and try again.'],
+  [new Error('offline'), 'Could not reach BreathePure. Check your connection.'],
+  [
+    Object.assign(new Error('timed out'), { name: 'TimeoutError' }),
+    'This is taking longer than usual. Please try again.',
+  ],
 ])('explains a failed request in words: %#', async (reply, message) => {
   stubFetch(reply);
   inputEl('place').value = 'Delhi';

@@ -22,18 +22,40 @@ import { systemClock } from '../src/lib/clock';
 import { consoleLogger } from '../src/lib/logger';
 import { memoryCacheWithTtl, memoryRateLimiter } from '../src/lib/memory-ports';
 import type { HttpGet, HttpPost } from '../src/lib/ports';
+import { resolveRedisConfig } from '../src/lib/redis-client';
+import { redisCache, redisRateLimiter } from '../src/lib/redis-ports';
 
 const httpGet: HttpGet = (url, signal) =>
   fetch(url, { signal, headers: { accept: 'application/json' } });
 const httpPost: HttpPost = (url, init) => fetch(url, { method: 'POST', ...init });
 
+function composePorts(env: ReturnType<typeof parseEnv>, logger: typeof consoleLogger) {
+  const localCache = memoryCacheWithTtl(systemClock);
+  const localLimiter = memoryRateLimiter(systemClock);
+  const config = resolveRedisConfig(env);
+  if (!config) return { cache: localCache, limiter: localLimiter };
+  const opts = { config, clock: systemClock, logger, post: httpPost };
+  return { cache: redisCache(opts, localCache), limiter: redisRateLimiter(opts, localLimiter) };
+}
+
+function readVercelEnv() {
+  return parseEnv({
+    NVIDIA_API_KEY: process.env['NVIDIA_API_KEY'],
+    KV_REST_API_URL: process.env['KV_REST_API_URL'],
+    KV_REST_API_TOKEN: process.env['KV_REST_API_TOKEN'],
+    UPSTASH_REDIS_REST_URL: process.env['UPSTASH_REDIS_REST_URL'],
+    UPSTASH_REDIS_REST_TOKEN: process.env['UPSTASH_REDIS_REST_TOKEN'],
+  });
+}
+
 function composeVercel() {
-  const cache = memoryCacheWithTtl(systemClock);
   const logger = consoleLogger;
+  const env = readVercelEnv();
+  const { cache, limiter } = composePorts(env, logger);
   const breaker = createCircuitBreaker(systemClock, CIRCUIT_FAILURE_THRESHOLD, CIRCUIT_COOLDOWN_MS);
   const geocoder = cachedGeocoder(openMeteoGeocoder(httpGet, { breaker, logger }), cache);
   const air = cachedAir(openMeteoAir(httpGet, { breaker, logger }), cache);
-  const key = parseEnv({ NVIDIA_API_KEY: process.env['NVIDIA_API_KEY'] }).NVIDIA_API_KEY;
+  const key = env.NVIDIA_API_KEY;
   const generator = key
     ? fallbackPlanGenerator(
         cachedPlanGenerator(
@@ -48,7 +70,7 @@ function composeVercel() {
     geocoder: fallbackGeocoder(geocoder, typicalGeocoder, logger),
     air: fallbackAir(air, typicalAir(systemClock), logger),
     generator,
-    limiter: memoryRateLimiter(systemClock),
+    limiter,
     assets: { fetch: () => Promise.resolve(new Response('Not found', { status: 404 })) },
     logger,
   });
