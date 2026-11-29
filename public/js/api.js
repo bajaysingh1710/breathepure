@@ -9,7 +9,7 @@
  * it can take 38 s; the page allows 45.
  * @type {Readonly<Record<'/api/plan' | '/api/assistant', number>>}
  */
-const TIMEOUT_MS = { '/api/plan': 12_000, '/api/assistant': 45_000 };
+const TIMEOUT_MS = { '/api/plan': 20_000, '/api/assistant': 45_000 };
 
 /** A request that did not succeed, with the issues to show for it. */
 export class ApiError extends Error {
@@ -66,13 +66,13 @@ export async function postJson(path, body) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS[path]),
     });
-  } catch {
-    throw new ApiError([
-      {
-        field: 'form',
-        message: 'Could not reach BreathePure. Check your connection and try again.',
-      },
-    ]);
+  } catch (err) {
+    const isTimeout =
+      typeof err === 'object' && err !== null && 'name' in err && err.name === 'TimeoutError';
+    const message = isTimeout
+      ? 'This is taking longer than usual. Please try again.'
+      : 'Could not reach BreathePure. Check your connection.';
+    throw new ApiError([{ field: 'form', message }]);
   }
   /** @type {unknown} */
   const data = await res.json().catch(() => null);
