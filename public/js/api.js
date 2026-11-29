@@ -34,6 +34,18 @@ const isIssue = (value) =>
   typeof value.message === 'string';
 
 /**
+ * @param {unknown} body
+ * @returns {string}
+ */
+const referenceOf = (body) =>
+  typeof body === 'object' &&
+  body !== null &&
+  'requestId' in body &&
+  typeof body.requestId === 'string'
+    ? ` Reference: ${body.requestId}`
+    : '';
+
+/**
  * The issues in an error body, or one general issue when it carries none.
  * @param {number} status
  * @param {unknown} body
@@ -44,9 +56,10 @@ function issuesIn(status, body) {
     typeof body === 'object' && body !== null && 'issues' in body && Array.isArray(body.issues)
       ? body.issues.filter(isIssue)
       : [];
+  const suffix = referenceOf(body) || ' Please try again.';
   return listed.length > 0
     ? listed
-    : [{ field: 'form', message: `The request failed (${status}). Please try again.` }];
+    : [{ field: 'form', message: `The request failed (${status}).${suffix}` }];
 }
 
 /**

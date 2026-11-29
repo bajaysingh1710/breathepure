@@ -48,7 +48,9 @@ it('asks NVIDIA first when a key is configured, with the key in a header only', 
   const res = await handle(ask('Pune'), bindings(run, KEY));
   expect((await res.json<{ source: string }>()).source).toBe('model');
   expect(run).not.toHaveBeenCalled();
-  expect(info).toHaveBeenCalledWith({ event: 'model_answered', model: NVIDIA_MODEL });
+  expect(info).toHaveBeenCalledWith(
+    expect.objectContaining({ event: 'model_answered', model: NVIDIA_MODEL }),
+  );
   const [url, init] = toNvidia(network)[0] ?? [];
   expect(url).toBe(NVIDIA_URL);
   expect(init).toMatchObject({ method: 'POST', headers: { authorization: `Bearer ${KEY}` } });
@@ -65,9 +67,11 @@ it('asks Workers AI’s first model once, never its second, when NVIDIA refuses'
   expect((await res.json<{ source: string }>()).source).toBe('model');
   expect(toNvidia(network)).toHaveLength(1);
   expect(run.mock.calls.map(([model]) => model)).toEqual([MODELS[0]]);
-  expect(warn).toHaveBeenCalledWith({
-    event: 'model_call_failed',
-    model: NVIDIA_MODEL,
-    reason: 'Error: NVIDIA answered 429',
-  });
+  expect(warn).toHaveBeenCalledWith(
+    expect.objectContaining({
+      event: 'model_call_failed',
+      model: NVIDIA_MODEL,
+      reason: 'Error: NVIDIA answered 429',
+    }),
+  );
 });

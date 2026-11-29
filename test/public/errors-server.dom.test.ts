@@ -38,6 +38,7 @@ it('shows a general problem as plain text when no field is to blame', async () =
 
 it.each([
   [{ status: 500, body: 'not an object' }, 'The request failed (500). Please try again.'],
+  [{ status: 500, body: { requestId: 'req-123' } }, 'The request failed (500). Reference: req-123'],
   [{ status: 502, body: { issues: 'nope' } }, 'The request failed (502). Please try again.'],
   [{ status: 200, body: { unexpected: true } }, 'The reply could not be read. Please try again.'],
   [new Error('offline'), 'Could not reach BreathePure. Check your connection.'],

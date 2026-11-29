@@ -51,7 +51,9 @@ it('lets Workers AI explain the plan when the model answers well', async () => {
   const env = bindings(async () => ({ response: reply }));
   const res = await handle(post('/api/assistant', 'Delhi Two'), env);
   expect((await res.json<{ source: string }>()).source).toBe('model');
-  expect(info).toHaveBeenCalledWith({ event: 'model_answered', model: MODELS[0] });
+  expect(info).toHaveBeenCalledWith(
+    expect.objectContaining({ event: 'model_answered', model: MODELS[0] }),
+  );
 });
 
 it('falls back to typical air and rule-written advice when everything upstream is down', async () => {
