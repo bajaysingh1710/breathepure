@@ -8,11 +8,9 @@
 export const SERVICE_NAME = 'breathepure';
 
 /** Upper bound on one Open-Meteo call; past it the offline fallback answers. */
-export const UPSTREAM_TIMEOUT_MS = 3000;
+export const UPSTREAM_TIMEOUT_MS = 4000;
 /** Total attempts (initial + retries) for transient Open-Meteo failures. */
-export const UPSTREAM_MAX_ATTEMPTS = 2;
-/** Overall deadline (ms) for geocode + air lookup before returning offline fallback. */
-export const LOOKUP_DEADLINE_MS = 8000;
+export const UPSTREAM_MAX_ATTEMPTS = 3;
 /** Base delay in ms for exponential backoff with jitter between Open-Meteo retries. */
 export const UPSTREAM_RETRY_BASE_MS = 150;
 /** Consecutive upstream failures before the Open-Meteo circuit breaker opens. */

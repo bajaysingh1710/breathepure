@@ -37,7 +37,7 @@ export function createApp(deps: AppDeps): Hono {
   ]);
   app.use('*', hardenReplies);
   app.get('/api/health', (c) => c.json({ status: 'ok', service: SERVICE_NAME, limits: LIMITS }));
-  const sources = { geocoder: deps.geocoder, air: deps.air, logger: deps.logger };
+  const sources = { geocoder: deps.geocoder, air: deps.air };
   app.route('/api', planRoutes({ sources, gate }));
   app.route('/api', assistantRoutes({ sources, generator: deps.generator, gate }));
   app.onError(errorReply(deps.logger));
