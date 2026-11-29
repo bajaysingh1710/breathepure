@@ -5,6 +5,7 @@
  */
 import { type AppDeps, createApp } from './app';
 import type { Env } from './config/env';
+import { CIRCUIT_COOLDOWN_MS, CIRCUIT_FAILURE_THRESHOLD } from './config/runtime';
 import { cachedAir, cachedGeocoder } from './features/air-quality/providers/cached';
 import { fallbackAir, fallbackGeocoder } from './features/air-quality/providers/fallback';
 import { openMeteoAir } from './features/air-quality/providers/open-meteo-air';
@@ -18,6 +19,7 @@ import { nvidia } from './features/assistant/nvidia';
 import { modelPlanGenerator, modelSources } from './features/assistant/service';
 import { type AiRunner, workersAi } from './features/assistant/workers-ai';
 import { edgeCache } from './lib/cache';
+import { createCircuitBreaker } from './lib/circuit-breaker';
 import { systemClock } from './lib/clock';
 import { consoleLogger } from './lib/logger';
 import type { AssetServer, HttpGet, HttpPost } from './lib/ports';
@@ -40,8 +42,9 @@ const httpPost: HttpPost = (url, init) => fetch(url, { method: 'POST', ...init }
 export function compose(env: Bindings): AppDeps {
   const cache = edgeCache(caches.default);
   const logger = consoleLogger;
-  const geocoder = cachedGeocoder(openMeteoGeocoder(httpGet), cache);
-  const air = cachedAir(openMeteoAir(httpGet), cache);
+  const breaker = createCircuitBreaker(systemClock, CIRCUIT_FAILURE_THRESHOLD, CIRCUIT_COOLDOWN_MS);
+  const geocoder = cachedGeocoder(openMeteoGeocoder(httpGet, { breaker, logger }), cache);
+  const air = cachedAir(openMeteoAir(httpGet, { breaker, logger }), cache);
   const key = env.NVIDIA_API_KEY;
   const sources = modelSources(workersAi(env.AI), key ? nvidia(httpPost, key) : undefined);
   const model = cachedPlanGenerator(modelPlanGenerator(sources, logger), cache);

@@ -32,9 +32,7 @@ it('asks the second model with the reasons when the first reply is rejected', as
   const narrative = await modelPlanGenerator(modelSources(text), recordingLogger()).generate(brief);
   expect(narrative.source).toBe('model');
   expect(text.requests.map((r) => r.model)).toEqual([firstModel, secondModel]);
-  expect(text.requests[1]?.prompt).toContain(
-    'The number 25 is not in the cited FACTS; remove it.',
-  );
+  expect(text.requests[1]?.prompt).toContain('The number 25 is not in the cited FACTS; remove it.');
 });
 
 it('asks the second model the original question when the first call fails', async () => {

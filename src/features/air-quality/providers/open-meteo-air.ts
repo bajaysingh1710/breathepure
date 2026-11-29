@@ -5,8 +5,9 @@
  */
 
 import { UPSTREAM_TIMEOUT_MS } from '../../../config/runtime';
-import { fetchJson } from '../../../lib/fetch-json';
-import type { HttpGet } from '../../../lib/ports';
+import type { CircuitBreaker } from '../../../lib/circuit-breaker';
+import { type FetchJsonOptions, fetchJson } from '../../../lib/fetch-json';
+import type { HttpGet, Logger } from '../../../lib/ports';
 import { airReportSchema } from '../schemas';
 import { type AirQualityProvider, type HourReading, POLLUTANTS, type Pollutant } from '../types';
 import { type OpenMeteoAirReply, openMeteoAirReply } from './open-meteo-schemas';
@@ -32,8 +33,33 @@ function hoursOf({ time, pm2_5 }: OpenMeteoAirReply['hourly']): HourReading[] {
   });
 }
 
+/** Options for configuring Open-Meteo air quality resilience. */
+export interface OpenMeteoOptions {
+  timeoutMs?: number;
+  breaker?: CircuitBreaker;
+  logger?: Logger;
+  fetchOptions?: Partial<FetchJsonOptions>;
+}
+
+/** Resolve timeout and resilience options from either a number or an options object. */
+export function resolveOpenMeteoOptions(
+  timeoutOrOpts: number | OpenMeteoOptions,
+): FetchJsonOptions {
+  const opts = typeof timeoutOrOpts === 'number' ? { timeoutMs: timeoutOrOpts } : timeoutOrOpts;
+  return {
+    timeoutMs: opts.timeoutMs ?? UPSTREAM_TIMEOUT_MS,
+    ...(opts.breaker ? { breaker: opts.breaker } : {}),
+    ...(opts.logger ? { logger: opts.logger } : {}),
+    ...opts.fetchOptions,
+  };
+}
+
 /** Live air quality for a place: current readings and the next 24 hours of PM2.5. */
-export function openMeteoAir(get: HttpGet, timeoutMs = UPSTREAM_TIMEOUT_MS): AirQualityProvider {
+export function openMeteoAir(
+  get: HttpGet,
+  timeoutOrOpts: number | OpenMeteoOptions = UPSTREAM_TIMEOUT_MS,
+): AirQualityProvider {
+  const fetchOpts = resolveOpenMeteoOptions(timeoutOrOpts);
   return {
     async read({ latitude, longitude }) {
       const query = new URLSearchParams({
@@ -44,7 +70,7 @@ export function openMeteoAir(get: HttpGet, timeoutMs = UPSTREAM_TIMEOUT_MS): Air
         forecast_hours: '24',
         timezone: 'auto',
       });
-      const reply = await fetchJson(get, `${AIR_URL}?${query.toString()}`, timeoutMs);
+      const reply = await fetchJson(get, `${AIR_URL}?${query.toString()}`, fetchOpts);
       const { timezone, current, hourly } = openMeteoAirReply.parse(reply);
       return airReportSchema.parse({
         source: 'live',

@@ -9,6 +9,14 @@ export const SERVICE_NAME = 'breathepure';
 
 /** Upper bound on one Open-Meteo call; past it the offline fallback answers. */
 export const UPSTREAM_TIMEOUT_MS = 4000;
+/** Total attempts (initial + retries) for transient Open-Meteo failures. */
+export const UPSTREAM_MAX_ATTEMPTS = 3;
+/** Base delay in ms for exponential backoff with jitter between Open-Meteo retries. */
+export const UPSTREAM_RETRY_BASE_MS = 150;
+/** Consecutive upstream failures before the Open-Meteo circuit breaker opens. */
+export const CIRCUIT_FAILURE_THRESHOLD = 5;
+/** Cooldown in ms before a half-open probe is allowed after the circuit opens. */
+export const CIRCUIT_COOLDOWN_MS = 30_000;
 /** Upper bound on one model call; a call still running after this is abandoned. */
 export const MODEL_TIMEOUT_MS = 15_000;
 

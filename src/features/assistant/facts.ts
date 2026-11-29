@@ -26,7 +26,12 @@ const line = (r: Recommendation): string =>
   `- id: ${r.id} | ${LABELS.category[r.category]} | ${r.title} | ${r.action} | ${impactSentence(r)}`;
 
 /** Every fact keyed by its deterministic fact id, used by the number firewall to bind numbers to claims. */
-export function factTableOf({ profile, air, plan, advisory }: PlanBrief): ReadonlyMap<string, string> {
+export function factTableOf({
+  profile,
+  air,
+  plan,
+  advisory,
+}: PlanBrief): ReadonlyMap<string, string> {
   const { best, worst } = outlookFor(air.hours);
   const entries: [string, string][] = [
     [

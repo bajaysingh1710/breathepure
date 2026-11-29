@@ -68,9 +68,9 @@ it('gives a plain reason for a reply with no whole JSON object, as one cut off m
 it('rejects a reply that is not a JSON object of the agreed shape', () => {
   expect(issuesOf({ summary: 'too short' })).not.toEqual([]);
   expect(issuesOf({ ...goodReply(brief), extra: 'field' })[0]).toContain('Unrecognized key');
-  expect(issuesOf({ ...goodReply(brief), summary: { text: 'short', factIds: ['air-now'] } })[0]).toMatch(
-    /^summary\.text: /,
-  );
+  expect(
+    issuesOf({ ...goodReply(brief), summary: { text: 'short', factIds: ['air-now'] } })[0],
+  ).toMatch(/^summary\.text: /);
 });
 
 it('rejects a missing, an unknown and a repeated recommendation id', () => {

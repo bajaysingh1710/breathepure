@@ -26,7 +26,11 @@ function claimsOf(reply: NarrativeReply): Claim[] {
       text: e.text,
       factIds: e.factIds,
     })),
-    { name: 'The encouragement', text: reply.encouragement.text, factIds: reply.encouragement.factIds },
+    {
+      name: 'The encouragement',
+      text: reply.encouragement.text,
+      factIds: reply.encouragement.factIds,
+    },
   ];
 }
 
@@ -47,13 +51,9 @@ function idIssues(reply: NarrativeReply, expected: readonly string[]): string[] 
 function factAndNumberIssues(claims: readonly Claim[], brief: PlanBrief): string[] {
   const table = factTableOf(brief);
   const badIds = claims.flatMap((c) =>
-    unknownFactIds(c.factIds, table).map(
-      (id) => `${c.name} cites unknown fact id "${id}".`,
-    ),
+    unknownFactIds(c.factIds, table).map((id) => `${c.name} cites unknown fact id "${id}".`),
   );
-  const stray = [
-    ...new Set(claims.flatMap((c) => strayNumbersInClaim(c.text, c.factIds, table))),
-  ];
+  const stray = [...new Set(claims.flatMap((c) => strayNumbersInClaim(c.text, c.factIds, table)))];
   return [
     ...badIds,
     ...stray.map((numeral) => `The number ${numeral} is not in the cited FACTS; remove it.`),
