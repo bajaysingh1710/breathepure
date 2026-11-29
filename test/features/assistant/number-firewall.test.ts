@@ -3,7 +3,12 @@
  * reported as not coming from the facts.
  */
 import { expect, it } from 'vitest';
-import { numbersIn, unsupportedNumbers } from '../../../src/features/assistant/number-firewall';
+import {
+  numbersIn,
+  strayNumbersInClaim,
+  unknownFactIds,
+  unsupportedNumbers,
+} from '../../../src/features/assistant/number-firewall';
 
 it('finds numerals and normalises separators and trailing zeros', () => {
   expect(numbersIn('about 1,593.20 µg, 32.6 kg and 7 am')).toEqual(['1593.2', '32.6', '7']);
@@ -34,4 +39,15 @@ it('names each numeral the facts did not contain', () => {
     '10',
     '99',
   ]);
+});
+
+const facts = new Map([
+  ['air-now', 'US AQI 198; PM2.5 149 µg/m³.'],
+  ['outlook', 'Cleanest around 3 pm (PM2.5 89 µg/m³).'],
+]);
+
+it('flags unknown fact ids and numerals not present in the cited facts', () => {
+  expect(unknownFactIds(['air-now', 'missing'], facts)).toEqual(['missing']);
+  expect(strayNumbersInClaim('PM2.5 is 149 now.', ['air-now'], facts)).toEqual([]);
+  expect(strayNumbersInClaim('Cleanest is 89 at 3 pm.', ['air-now'], facts)).toEqual(['89', '3']);
 });

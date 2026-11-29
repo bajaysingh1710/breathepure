@@ -6,14 +6,26 @@
 import * as z from 'zod';
 import type { Narrative } from './types';
 
+/** Fact ids cited by a statement in the model's reply. */
+const factIds = z.array(z.string().min(1).max(60)).min(1).max(10);
+
 /** The reply shape the model is asked for, and held to. */
 export const narrativeReply = z.strictObject({
-  summary: z.string().trim().min(20).max(600),
+  summary: z.strictObject({ text: z.string().trim().min(20).max(600), factIds }),
   explanations: z
-    .array(z.strictObject({ id: z.string().max(60), text: z.string().trim().min(20).max(500) }))
+    .array(
+      z.strictObject({
+        id: z.string().max(60),
+        text: z.string().trim().min(20).max(500),
+        factIds,
+      }),
+    )
     .min(1)
     .max(20),
-  encouragement: z.string().trim().min(5).max(300),
+  encouragement: z.strictObject({
+    text: z.string().trim().min(5).max(300),
+    factIds: z.array(z.string().min(1).max(60)).max(5),
+  }),
 });
 /** A reply that matched the shape. */
 export type NarrativeReply = z.infer<typeof narrativeReply>;

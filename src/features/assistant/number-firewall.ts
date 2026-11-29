@@ -1,8 +1,7 @@
 /**
  * The number firewall: reports every numeral (written in digits) in generated
- * text that is not among the facts, so a model cannot introduce a figure of
- * its own. It cannot tell whether a permitted figure is used correctly, which
- * is why the engine's own impact line is always shown. Applied by ./reply-checks.ts.
+ * text that is not among the cited facts, so a model cannot invent a figure
+ * or attach a real figure to the wrong claim. Applied by ./reply-issues.ts.
  */
 
 /** Names that contain digits without being quantities, however a model spaces them ("PM 2.5", "N-95"). */
@@ -19,4 +18,22 @@ export function numbersIn(text: string): string[] {
 /** The numerals in `text` that are not among `allowed`. */
 export function unsupportedNumbers(text: string, allowed: ReadonlySet<string>): string[] {
   return numbersIn(text).filter((numeral) => !allowed.has(numeral));
+}
+
+/** Fact ids cited by a statement that do not exist in the brief's fact table. */
+export function unknownFactIds(
+  cited: readonly string[],
+  facts: ReadonlyMap<string, string>,
+): string[] {
+  return cited.filter((id) => !facts.has(id));
+}
+
+/** Numerals in `text` that do not appear in the facts cited by `cited`. */
+export function strayNumbersInClaim(
+  text: string,
+  cited: readonly string[],
+  facts: ReadonlyMap<string, string>,
+): string[] {
+  const sourceText = cited.map((id) => facts.get(id) ?? '').join('\n');
+  return unsupportedNumbers(text, new Set(numbersIn(sourceText)));
 }

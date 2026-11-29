@@ -33,9 +33,9 @@ export function checkReply(raw: unknown, brief: PlanBrief): Verdict {
     ok: true,
     narrative: {
       source: 'model',
-      summary: reply.summary,
+      summary: reply.summary.text,
       explanations: Object.fromEntries(reply.explanations.map((e) => [e.id, e.text])),
-      encouragement: reply.encouragement,
+      encouragement: reply.encouragement.text,
     },
   };
 }

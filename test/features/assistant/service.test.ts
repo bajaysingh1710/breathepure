@@ -24,12 +24,17 @@ it('asks the first model once when its reply passes', async () => {
 });
 
 it('asks the second model with the reasons when the first reply is rejected', async () => {
-  const bad = { ...goodReply(brief), summary: 'This will add 25 years to your life, truly.' };
+  const bad = {
+    ...goodReply(brief),
+    summary: { text: 'This will add 25 years to your life, truly.', factIds: ['air-now'] },
+  };
   const text = scriptedText({ response: bad }, good);
   const narrative = await modelPlanGenerator(modelSources(text), recordingLogger()).generate(brief);
   expect(narrative.source).toBe('model');
   expect(text.requests.map((r) => r.model)).toEqual([firstModel, secondModel]);
-  expect(text.requests[1]?.prompt).toContain('The number 25 is not in the FACTS; remove it.');
+  expect(text.requests[1]?.prompt).toContain(
+    'The number 25 is not in the cited FACTS; remove it.',
+  );
 });
 
 it('asks the second model the original question when the first call fails', async () => {

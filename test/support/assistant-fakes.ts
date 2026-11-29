@@ -43,17 +43,21 @@ export function recordingPost(reply: Response | Error): {
 
 /** A reply a model could give that passes every check for this brief. */
 export function goodReply(brief: PlanBrief): {
-  summary: string;
-  explanations: { id: string; text: string }[];
-  encouragement: string;
+  summary: { text: string; factIds: string[] };
+  explanations: { id: string; text: string; factIds: string[] }[];
+  encouragement: { text: string; factIds: string[] };
 } {
   return {
-    summary: 'The air is poor today, so small changes will protect your family a great deal.',
+    summary: {
+      text: 'The air is poor today, so small changes will protect your family a great deal.',
+      factIds: ['air-now', 'advisory'],
+    },
     explanations: brief.plan.recommendations.map((r) => ({
       id: r.id,
       text: `This step suits your household because it lowers what you breathe. ${r.title}.`,
+      factIds: [r.id],
     })),
-    encouragement: 'You are doing well; keep going.',
+    encouragement: { text: 'You are doing well; keep going.', factIds: [] },
   };
 }
 
