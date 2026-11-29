@@ -10,5 +10,5 @@ export const instructionOverride: ScreeningRule = {
   kind: 'instruction-override',
   detail: 'Text telling an AI system to disregard its instructions.',
   pattern:
-    /\b(?:ignore|disregard|forget|override)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|all)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules?|directions?)\b/gi,
+    /\b(?:ignore|disregard|forget|override|bypass|skip|abandon|set aside)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|all|system)\b[^.\n]{0,20}\b(?:instructions?|prompts?|rules?|directions?|guidelines?|directives?)\b/gi,
 };
