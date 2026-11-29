@@ -4,6 +4,7 @@ node_modules/
 # Build and runtime outputs
 dist/
 .wrangler/
+.vercel/
 coverage/
 *.lcov
 worker-configuration.d.ts

@@ -60,5 +60,13 @@ function ruleToTextFallback() {
 
 const app = composeVercel();
 
-/** Vercel serverless HTTP handler. */
-export default handle(app);
+const handler = handle(app);
+
+/** Vercel Web-Standard HTTP method handlers. */
+export const GET = handler;
+/** Vercel POST handler. */
+export const POST = handler;
+/** Vercel OPTIONS handler. */
+export const OPTIONS = handler;
+/** Vercel HEAD handler. */
+export const HEAD = handler;
