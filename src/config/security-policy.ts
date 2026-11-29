@@ -14,7 +14,7 @@ const CSP = [
   "connect-src 'self'",
   "media-src 'none'",
   "worker-src 'none'",
-  "manifest-src 'none'",
+  "manifest-src 'self'",
   "frame-src 'none'",
   "child-src 'none'",
   "object-src 'none'",
