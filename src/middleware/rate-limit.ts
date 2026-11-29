@@ -23,10 +23,19 @@ export function bindingRateLimiter(binding: RateLimitBinding): RateLimiter {
   return { allow: async (key) => (await binding.limit({ key })).success };
 }
 
+/** Extract the connecting client IP from Cloudflare or standard proxy headers. */
+export function clientIp(request: Request): string {
+  const direct =
+    request.headers.get('cf-connecting-ip')?.trim() || request.headers.get('x-real-ip')?.trim();
+  if (direct) return direct;
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return forwarded || 'local';
+}
+
 /** The rule that refuses a client over its limit, keyed on the connecting address. */
 export const withinRateLimit =
   (limiter: RateLimiter): AdmissionRule =>
   async (request) =>
-    (await limiter.allow(request.headers.get('cf-connecting-ip') ?? 'local'))
+    (await limiter.allow(clientIp(request)))
       ? undefined
       : refuse(429, 'rate_limited', 'Too many requests. Please wait a minute and try again.');

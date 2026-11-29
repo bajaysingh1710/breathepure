@@ -3,6 +3,7 @@
  * JSON-LD structured data, four stylesheets, SEO metadata, and no third-party assets.
  */
 import { beforeAll, expect, it } from 'vitest';
+import { SITE_URL } from '../../src/config/site';
 import { html } from '../support/markup.dom';
 import { mountPage } from '../support/page.dom';
 beforeAll(() => {
@@ -25,7 +26,7 @@ it('declares SEO metadata, canonical URL, Open Graph, Twitter card, manifest, an
   expect(desc.length).toBeGreaterThan(20);
   expect(desc.length).toBeLessThanOrEqual(160);
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-    'https://breathepure.workers.dev/',
+    `${SITE_URL}/`,
   );
   expect(document.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe(
     '/manifest.webmanifest',

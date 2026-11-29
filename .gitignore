@@ -9,9 +9,10 @@ coverage/
 *.lcov
 worker-configuration.d.ts
 
-# Generated from src/ by scripts/build-assets.mjs (npm run generate)
+# Generated from src/ by scripts/build-assets.mjs (npm run generate) and esbuild
 public/js/shared/
 public/_headers
+api/index.js
 
 # Local environment and secrets
 .dev.vars
