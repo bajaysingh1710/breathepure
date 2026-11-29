@@ -5,7 +5,7 @@
  */
 import type { Cache } from './ports';
 
-const ORIGIN = 'https://cache.clean-air.internal';
+const ORIGIN = 'https://cache.breathepure.internal';
 const requestFor = (key: string): Request => new Request(`${ORIGIN}/${key}`);
 
 /** As much of a Cache API store as the adapter calls. */

@@ -1,7 +1,7 @@
 {
-  "name": "clean-air",
+  "name": "breathepure",
   "version": "1.0.0",
-  "description": "Clean Air: a GenAI-powered urban air quality assistant for families and communities facing severe winter smog. Cloudflare Workers + Workers AI + Open-Meteo.",
+  "description": "BreathePure: a GenAI-powered urban air quality assistant for families and communities facing severe winter smog. Cloudflare Workers + Workers AI + Open-Meteo.",
   "scripts": {
     "build": "node scripts/build-assets.mjs",
     "dev": "wrangler dev",

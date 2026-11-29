@@ -1,8 +1,8 @@
-# RFC 9116. If you have found a vulnerability in clean air, this is where to
+# RFC 9116. If you have found a vulnerability in BreathePure, this is where to
 # send it. Please do not include real personal details in your report; see SECURITY.md.
 
-Contact: https://github.com/uditjainstjis/clean-air/security/advisories/new
+Contact: https://github.com/bajaysingh1710/breathepure/security/advisories/new
 Expires: 2027-11-20T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://clean-air.seriouss.workers.dev/.well-known/security.txt
-Policy: https://github.com/uditjainstjis/clean-air/blob/main/SECURITY.md
+Canonical: https://breathepure.workers.dev/.well-known/security.txt
+Policy: https://github.com/bajaysingh1710/breathepure/blob/main/SECURITY.md

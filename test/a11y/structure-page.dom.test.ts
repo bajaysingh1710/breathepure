@@ -11,7 +11,7 @@ beforeAll(() => {
 
 it('declares its language and a descriptive title', () => {
   expect(html).toMatch(/<html lang="en">/);
-  expect(document.title).toContain('clean air');
+  expect(document.title).toContain('BreathePure');
 });
 
 it('has exactly one h1, and headings that never skip a level', () => {

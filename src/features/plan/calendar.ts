@@ -37,7 +37,7 @@ export function calendarUrl({ title, action, when }: Timed, { date, timeZone }: 
     dates: datesFor(when, date),
     ctz: timeZone,
     // The hour is today's forecast, carried to tomorrow as a habit: the note says so.
-    details: `${action} This time comes from the forecast of ${date}; the cleanest and dirtiest hours move from day to day, so check clean air again.`,
+    details: `${action} This time comes from the forecast of ${date}; the cleanest and dirtiest hours move from day to day, so check BreathePure again.`,
   });
   return `${CALENDAR_URL}?${query.toString()}`;
 }

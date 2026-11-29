@@ -8,7 +8,7 @@ import { appWith } from './support/http';
 
 it('reports liveness and the public limits', async () => {
   const res = await appWith().fetch(new Request('https://clean.test/api/health'));
-  expect(await res.json()).toEqual({ status: 'ok', service: 'clean-air', limits: LIMITS });
+  expect(await res.json()).toEqual({ status: 'ok', service: 'breathepure', limits: LIMITS });
 });
 
 it('answers 404 as JSON for unknown API paths and methods', async () => {

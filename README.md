@@ -360,6 +360,12 @@ uses `aria-disabled` while a request is in flight, so it stays focusable.
   takes part.
 - **General guidance only.** The assistant does not diagnose or prescribe.
 
-## Licence
+## Licence & Credits
 
 MIT. See [LICENSE](LICENSE).
+
+### Credits
+
+BreathePure is based on **Clean Air**, originally created by **Udit Jain**
+([breathepure](https://github.com/bajaysingh1710/breathepure)). All original MIT
+attribution and copyright notices are preserved in [LICENSE](LICENSE).
