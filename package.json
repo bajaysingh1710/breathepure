@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@hono/vercel": "^1.0.1",
-    "hono": "^4.13.7",
+    "hono": "^4.13.22",
     "zod": "4.6.7"
   },
   "private": true,
